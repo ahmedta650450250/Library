@@ -11,11 +11,13 @@ public class LibraryManager
 {
     private readonly ILibraryRepository _repository;
     private readonly BorrowingService _borrowingservice;
+    private readonly IValidator<Book> _bookValidator;
     
-    public LibraryManager(ILibraryRepository repository, ILogger logger, LibrarySettings settings)
+    public LibraryManager(ILibraryRepository repository, ILogger logger, LibrarySettings settings, IValidator<Book> validator)
     {
         _repository = repository;
         _borrowingservice = new BorrowingService(_repository, logger, settings);
+        _bookValidator = validator;
     }
     public List<Book> Books => _repository.Books;
     public List<Admin> LoggedInAdmins => _repository.Admins;
@@ -59,6 +61,14 @@ public class LibraryManager
         {
             return;
         }
+        var result = _bookValidator.Validate(book);
+        if(!result.IsValid)
+        {
+          foreach(var error in result.Errors)
+            Console.WriteLine(error);
+          return;
+        }
+      
         Books.Add(book);
         _repository.SaveToJson();
     }
