@@ -74,11 +74,11 @@ public class LibraryManager
     }
     
     
-    public BorrowResult Borrow(User user, Book book)
+    public Result Borrow(User user, Book book)
     {
         return _borrowingservice.Borrow(user, book);
     }
-    public ReturnResult ReturnBook(User user, Book book)
+    public Result<ReturnReceipt> ReturnBook(User user, Book book)
     {
         return _borrowingservice.ReturnBook(user, book);
     }

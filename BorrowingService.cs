@@ -10,6 +10,7 @@ public class BorrowingService
     private ILibraryRepository _repository;
     private ILogger _logger;
     private LibrarySettings _settings;
+
     public BorrowingService(ILibraryRepository repository, ILogger logger, LibrarySettings settings)
     {
         _repository = repository;
@@ -32,7 +33,7 @@ public class BorrowingService
        _logger.Warn(logMessage);
        return new ReturnResult { Success = false, Message = userMessage};
     }
-    public BorrowResult Borrow(User user, Book book)
+    public Result Borrow(User user, Book book)
     {
 
 
@@ -40,35 +41,29 @@ public class BorrowingService
 
         if (!IsLoggedIn(user))
         { 
-            return FailBorrow($"User {user.Name} is not logged in", "User is not logged in");
-        } // i need to complate replace below in FailBorrow()
+            return Result.Unautharized($"User {user.Name} is not logged in");
+        } 
 
-        var b = _repository.Books.FirstOrDefault(x => x.ISBN == book.ISBN);
-        if (b == null)
-        { 
-            return FailBorrow($"book {book.Title} is not found", "Book is not found");
-      
-        }  
+     
 
         if (IsBlocked(user))
         { 
-            return FailBorrow($"User {user.Name} is blocked", "User is blocked");
+            return Result.Forbidden($"User {user.Name} is Blocker");
         
-        }
+        } // if (!IsAvailable(book))
         if (HasOverdueBook(user))
         { 
-            return FailBorrow($"User {user.Name} has overdue book", "the user has overdue book");
-        }
-      
-        if (b.AvailableCopies <= 0)
-        { 
-            return FailBorrow($"book {book.Title} book is not available", "Book is not available");
-            
+            return Result.BusinessRule($"User {user.Name} has overdue books", ErrorCodes.UserHasOverdue);
         }
 
-        if (ExceededDailyLimit(user))
+
+        if (!IsAvailable(book))
         { 
-            return FailBorrow($"User {user} exceeded daily borrowed books limit", $"User {user} exceeded daily borrowed books limit");
+            return Result.NotFound($"Book {book.Title} is not available");
+        }
+        if (ExceededDailyLimit(user))
+        {
+            return Result.BusinessRule($"User {user.Name} has exceeded daily borrow limit ({limit})", ErrorCodes.BorrowLimitReached); 
         }
 
         
@@ -87,7 +82,7 @@ public class BorrowingService
         int limit = user.Type == UserType.VIP ? _settings.VipLimit : _settings.RegularLimit;
         if (user.BorrowedBooks.Count >= limit)
         {
-            return FailBorrow($"limit reached for User {user.Name}", $"Limit reached for {user.Type} users ({limit})");
+            return Result.BusinessRule($"limit reached ({limit})", ErrorCodes.BorrowLimitReached);
         
         } 
         
@@ -103,8 +98,8 @@ public class BorrowingService
 
         user.BorrowedBooks.Add(record);
 
-        _logger.Info($"User {user.Name} borrowed book {b.Title}");
-        return new BorrowResult { Success = true, Message = "Borrowed Successfully"};
+        _logger.Info($"User {user.Name} borrowed book {book.Title}");
+        return Result.Success();
         
     }
     private bool ExceededDailyLimit(User user)
@@ -177,23 +172,23 @@ public class BorrowingService
         return fine;
         
     }
-    public ReturnResult ReturnBook(User user, Book book)
+    public Result<ReturnReceipt> ReturnBook(User user, Book book)
     {
         if (!IsLoggedIn(user))
         { 
-            return FailReturn($"user is not logged in", "user is not logged in");
+             return Result<ReturnReceipt>.Unauthorized("User is not logged in");
         }
         var u = _repository.GetLoggedUserByName(user.Name);
         var b = _repository.GetBookByIsbn(book.ISBN);
 
         if (b == null)
         { 
-            return FailReturn($"There is no book like this", "there is no book like this");
+            return Result<ReturnReceipt>.NotFound($"Book {book.Title} is not found");
         }
         var record = u.BorrowedBooks.FirstOrDefault(x => x.Book.ISBN == b.ISBN); 
         if (record == null)
         {    
-            return FailReturn($"User has not borrowed this book b.Name", "book is not borrowed by this user");
+            return Result<ReturnReceipt>.BusinessRule($"User has not borrowed this book {book.Title}", ErrorCodesBookNotBorrowed);
         }
         
         u.BorrowedBooks.Remove(record);    
@@ -214,8 +209,8 @@ public class BorrowingService
         Console.WriteLine("----------------------");
         */
         _logger.Info($"{u.Name} returned {b.Title}, Fine: {fine:F2}");
-        return new ReturnResult { Success = true, Message = "Book returnes successfully", Fine = fine };
         
+        return Result<ReturnReceipt>.Success(new ReturnReceipt { Fine = fine });
     }
 
 }

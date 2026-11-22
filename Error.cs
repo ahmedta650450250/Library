@@ -15,5 +15,5 @@ public sealed class Error
     Type = type;
   }
 
-  public override string ToString() => $"[{type}] {Code}: {Message}"
+  public override string ToString() => $"[{Type}] {Code}: {Message}";
 }

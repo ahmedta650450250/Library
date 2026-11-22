@@ -4,7 +4,7 @@ namespace Library;
 
 public class Result
 {
-  p ublic bool IsSuccess { get; }
+  public bool IsSuccess { get; }
   public Error? Error { get; }
 
   protected Result(bool isSuccess, Error? error)
@@ -22,7 +22,7 @@ public class Result
   public static Result Forbidden(string message, string code = ErrorCodes.UserBlocked) => Failure( new Error(code, message, ErrorType.Forbidden));
   public static Result NotFound(string message, string code = ErrorCodes.BookNotFound) => Failure( new Error(code, message, ErrorType.NotFound));
   public static Result Conflict(string message, string code = ErrorCodes.BookReserved) => Failure( new Error (code, message, ErrorType.Conflict));
-  public static result BusinessRule(string message, string code) => Failure (new Error(code, message, ErrorType.BusinessRule));
+  public static Result BusinessRule(string message, string code) => Failure (new Error(code, message, ErrorType.BusinessRule));
   public static Result Infrastructure(string message, string code = ErrorCodes.UnexpectedError) => Failure(new Error (code, message, ErrorType.NotFound));
     
 
