@@ -55,25 +55,42 @@ public class LibraryManager
 
     
 
-    public void AddBook(Admin admin, Book book)
+    public Result AddBook(Admin admin, Book book)
     {
         if (!IsLoggedIn(admin))
         {
-            return;
+            return Result.Unautharized("Admin {admin.Name} is not logged in.");
         }
-        var result = _bookValidator.Validate(book);
-        if(!result.IsValid)
+        var validation = _bookValidator.Validate(book);
+        if(!validation.IsValid)
         {
-          foreach(var error in result.Errors)
+          foreach(var error in validation.Errors)
             Console.WriteLine(error);
-          return;
+          return validation.ToResult();
         }
       
         Books.Add(book);
         _repository.SaveToJson();
+        return Result.Success();
     }
-    
-    
+
+    public Result UpdateBook(Admin admin, Book book)
+    {
+        if (!IsLoggedIn(admin))
+        {
+            return Result.Unautharized("Admin {admin.Name} is not logged in.");
+        }
+        var validation = _bookValidator.Validate(book);
+        if (!validation.IsValid)
+        {
+            return validation.ToResult();
+        }
+
+        return Result.Success();
+    }
+
+
+
     public Result Borrow(User user, Book book)
     {
         return _borrowingservice.Borrow(user, book);

@@ -1,6 +1,60 @@
 {
   "Books": [],
-  "Users": [],
+  "Users": [
+    {
+      "Id": null,
+      "Name": "taleb",
+      "Type": 0,
+      "BorrowedBooks": [
+        {
+          "Book": {
+            "Title": "fsuuf",
+            "Author": "uifhdvsjo",
+            "ISBN": "1234567891236",
+            "TotalCopies": 3,
+            "AvailableCopies": 3
+          },
+          "BorrowDate": "2026-11-10T21:38:26.9919157+03:00",
+          "DueDate": "2026-11-13T21:38:27.0004514+03:00"
+        },
+        {
+          "Book": {
+            "Title": "fseef",
+            "Author": "uikndvsjo",
+            "ISBN": "1234567891235",
+            "TotalCopies": 3,
+            "AvailableCopies": 3
+          },
+          "BorrowDate": "2026-11-10T21:38:27.0006235+03:00",
+          "DueDate": "2026-11-13T21:38:27.0006242+03:00"
+        },
+        {
+          "Book": {
+            "Title": "fsoof",
+            "Author": "uifhdvsjo",
+            "ISBN": "1234567891234",
+            "TotalCopies": 3,
+            "AvailableCopies": 3
+          },
+          "BorrowDate": "2026-11-10T21:38:27.0006245+03:00",
+          "DueDate": "2026-11-13T21:38:27.0006247+03:00"
+        },
+        {
+          "Book": {
+            "Title": "fsaaf",
+            "Author": "uifhdvsjo",
+            "ISBN": "1234567891233",
+            "TotalCopies": 3,
+            "AvailableCopies": 3
+          },
+          "BorrowDate": "2026-11-10T21:38:27.0006249+03:00",
+          "DueDate": "2026-11-13T21:38:27.000625+03:00"
+        }
+      ],
+      "IsVIP": false,
+      "MaxBorrowLimit": 3
+    }
+  ],
   "Admins": [
     {
       "Name": null

@@ -23,75 +23,38 @@ public class BorrowingService
 
         
 
-    public BorrowResult FailBorrow(string logMessage, string userMessage)
-    {
-       _logger.Warn(logMessage);
-       return new BorrowResult { Success = false, Message = userMessage};
-    }
-    public ReturnResult FailReturn(string logMessage, string userMessage)
-    {
-       _logger.Warn(logMessage);
-       return new ReturnResult { Success = false, Message = userMessage};
-    }
     public Result Borrow(User user, Book book)
     {
-
-
-      
-
         if (!IsLoggedIn(user))
-        { 
             return Result.Unautharized($"User {user.Name} is not logged in");
-        } 
-
-     
 
         if (IsBlocked(user))
-        { 
-            return Result.Forbidden($"User {user.Name} is Blocker");
-        
-        } // if (!IsAvailable(book))
+            return Result.Forbidden($"User {user.Name} is Blocked");
+
         if (HasOverdueBook(user))
-        { 
             return Result.BusinessRule($"User {user.Name} has overdue books", ErrorCodes.UserHasOverdue);
-        }
 
+        var repositoryBook = _repository.GetBookByIsbn(book.ISBN);
+        if (repositoryBook == null)
+            return Result.NotFound($"Book {book.Title} is not found");
 
-        if (!IsAvailable(book))
-        { 
+        if (repositoryBook.AvailableCopies <= 0)
             return Result.NotFound($"Book {book.Title} is not available");
-        }
+
         if (ExceededDailyLimit(user))
-        {
-            return Result.BusinessRule($"User {user.Name} has exceeded daily borrow limit ({limit})", ErrorCodes.BorrowLimitReached); 
-        }
-
-        
-
-        
-
-        
-        
-        
-
-
-      
-
-
+            return Result.BusinessRule(
+                $"User {user.Name} has exceeded daily borrow limit ({_settings.BorrowLimitPerDay})",
+                ErrorCodes.BorrowLimitReached);
 
         int limit = user.Type == UserType.VIP ? _settings.VipLimit : _settings.RegularLimit;
         if (user.BorrowedBooks.Count >= limit)
-        {
             return Result.BusinessRule($"limit reached ({limit})", ErrorCodes.BorrowLimitReached);
-        
-        } 
-        
-        
-        b.AvailableCopies--;
-        
+
+        repositoryBook.AvailableCopies--;
+
         var record = new BorrowRecord
         {
-            Book = b,
+            Book = repositoryBook,
             BorrowDate = DateTime.Now,
             DueDate = DateTime.Now.AddDays(_settings.LoanDays)
         };
@@ -100,7 +63,6 @@ public class BorrowingService
 
         _logger.Info($"User {user.Name} borrowed book {book.Title}");
         return Result.Success();
-        
     }
     private bool ExceededDailyLimit(User user)
     {
@@ -176,7 +138,7 @@ public class BorrowingService
     {
         if (!IsLoggedIn(user))
         { 
-             return Result<ReturnReceipt>.Unauthorized("User is not logged in");
+             return Result<ReturnReceipt>.Unautharized("User is not logged in");
         }
         var u = _repository.GetLoggedUserByName(user.Name);
         var b = _repository.GetBookByIsbn(book.ISBN);
@@ -188,7 +150,7 @@ public class BorrowingService
         var record = u.BorrowedBooks.FirstOrDefault(x => x.Book.ISBN == b.ISBN); 
         if (record == null)
         {    
-            return Result<ReturnReceipt>.BusinessRule($"User has not borrowed this book {book.Title}", ErrorCodesBookNotBorrowed);
+            return Result<ReturnReceipt>.BusinessRule($"User has not borrowed this book {book.Title}", ErrorCodes.BookNotBorrowed);
         }
         
         u.BorrowedBooks.Remove(record);    
